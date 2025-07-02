@@ -1,6 +1,6 @@
 package bet.astral.jtext;
 
-import bet.astral.jtext.ansi.ANSISerializer;
+import bet.astral.jtext.serializer.ansi.ANSISerializer;
 import bet.astral.jtext.color.Colors;
 import bet.astral.jtext.color.simple.Color;
 import bet.astral.jtext.component.Component;

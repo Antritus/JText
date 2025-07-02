@@ -26,6 +26,10 @@ public enum TriState {
         this.value = value;
     }
 
+    public static TriState valueOf(Boolean bold) {
+        return bold == null ? NOT_SET : bold ? TRUE : FALSE;
+    }
+
     /**
      * Returns the real value
      * @return real value

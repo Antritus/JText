@@ -1,4 +1,4 @@
-package bet.astral.jtext.ansi;
+package bet.astral.jtext.serializer.ansi;
 
 import bet.astral.jtext.color.ColorLike;
 import bet.astral.jtext.color.GradientColor;
@@ -6,6 +6,10 @@ import bet.astral.jtext.color.simple.Color;
 import bet.astral.jtext.color.simple.SimpleColor;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * ANSI codes and helper methods to convert JText objects to ANSI format.
@@ -18,6 +22,10 @@ public class ANSIHelper {
     /**
      * The ANSI begin code with bracket [ built into the field
      */
+
+    private static final Pattern RGB_FOREGROUND_PATTERN = Pattern.compile(ESC + "\\[38;2;(\\d+);(\\d+);(\\d+)m");
+    private static final Pattern RGB_BACKGROUND_PATTERN = Pattern.compile(ESC + "\\[48;2;(\\d+);(\\d+);(\\d+)m");
+
     public static final String ESC_B = "\033[";
     /**
      * Resets all the previous formatting codes and colors
@@ -173,6 +181,28 @@ public class ANSIHelper {
      */
     @Contract(pure = true)
     public static boolean isBackgroundColor(@NotNull String color){
-        return color.matches(ESC+"\\[42;2;([0-9]{1,3});([0-9]{1,3});([0-9]{1,3})m");
+        return color.matches(ESC+"\\[48;2;([0-9]{1,3});([0-9]{1,3});([0-9]{1,3})m");
+    }
+
+
+    public static Color foregroundToColor(String ansi) {
+        Matcher matcher = RGB_FOREGROUND_PATTERN.matcher(ansi);
+        return getColor(matcher);
+    }
+
+    public static Color backgroundToColor(String ansi) {
+        Matcher matcher = RGB_BACKGROUND_PATTERN.matcher(ansi);
+        return getColor(matcher);
+    }
+
+    @Nullable
+    private static Color getColor(Matcher matcher) {
+        if (matcher.matches()) {
+            int r = Integer.parseInt(matcher.group(1));
+            int g = Integer.parseInt(matcher.group(2));
+            int b = Integer.parseInt(matcher.group(3));
+            return new Color(r, g, b);
+        }
+        return null;
     }
 }

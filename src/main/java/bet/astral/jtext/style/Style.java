@@ -155,6 +155,19 @@ public class Style {
     }
 
     /**
+     * Creates a new builder from the styling methods of the current style.
+     * @return new builder
+     */
+    public Builder toBuilder() {
+        return new Builder()
+                .setBold(bold)
+                .setObfuscated(obfuscation)
+                .setOverline(overline)
+                .setStrikethrough(strikethrough)
+                .setUnderlined(underlined);
+    }
+
+    /**
      * Style builder to help with more readable code
      */
     public static class Builder {
@@ -174,12 +187,30 @@ public class Style {
             return this;
         }
         /**
+         * Changes the bold status of the style
+         * @param bold bold status
+         * @return this
+         */
+        public Builder setBold(Boolean bold) {
+            isBold = TriState.valueOf(bold);
+            return this;
+        }
+        /**
          * Changes the strikethrough status of the style
          * @param strikethrough strikethrough status
          * @return this
          */
         public Builder setStrikethrough(TriState strikethrough) {
             isStrike = strikethrough;
+            return this;
+        }
+        /**
+         * Changes the strikethrough status of the style
+         * @param strikethrough strikethrough status
+         * @return this
+         */
+        public Builder setStrikethrough(Boolean strikethrough) {
+            isStrike = TriState.valueOf(strikethrough);
             return this;
         }
         /**
@@ -192,12 +223,30 @@ public class Style {
             return this;
         }
         /**
+         * Changes the underline status of the style
+         * @param underlined underline status
+         * @return this
+         */
+        public Builder setUnderlined(Boolean underlined) {
+            isUnderlined = TriState.valueOf(underlined);
+            return this;
+        }
+        /**
          * Changes the overline status of the style
          * @param overline overline status
          * @return this
          */
         public Builder setOverline(TriState overline) {
             isOverline = overline;
+            return this;
+        }
+        /**
+         * Changes the overline status of the style
+         * @param overline overline status
+         * @return this
+         */
+        public Builder setOverline(Boolean overline) {
+            isOverline = TriState.valueOf(overline);
             return this;
         }
 
@@ -208,6 +257,15 @@ public class Style {
          */
         public Builder setObfuscated(TriState isObfuscated) {
             this.isObfuscated = isObfuscated;
+            return this;
+        }
+        /**
+         * Sets the style of the message to be obfuscated
+         * @param isObfuscated obfuscated
+         * @return this
+         */
+        public Builder setObfuscated(Boolean isObfuscated) {
+            this.isObfuscated = TriState.valueOf(isObfuscated);
             return this;
         }
 

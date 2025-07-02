@@ -1,4 +1,4 @@
-package bet.astral.jtext.ansi;
+package bet.astral.jtext.serializer.ansi;
 
 import bet.astral.jtext.color.ColorLike;
 import bet.astral.jtext.color.GradientColor;
@@ -7,16 +7,18 @@ import bet.astral.jtext.color.simple.Color;
 import bet.astral.jtext.color.simple.HSLColor;
 import bet.astral.jtext.color.simple.HSVColor;
 import bet.astral.jtext.component.Component;
+import bet.astral.jtext.component.ComponentLike;
 import bet.astral.jtext.component.lang.LangComponent;
 import bet.astral.jtext.lang.LangHandler;
 import bet.astral.jtext.serializer.Serializer;
 import bet.astral.jtext.style.Style;
 import bet.astral.jtext.utils.TriState;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ANSISerializer implements Serializer<String, Component> {
-    private LangHandler langHandler;
+    private final LangHandler langHandler;
 
     public ANSISerializer() {
         this.langHandler = new LangHandler.LangHandlerImpl();
@@ -119,9 +121,66 @@ public class ANSISerializer implements Serializer<String, Component> {
 
     @Override
     public Component deserialize(String s) {
-        // Make this actually parse the text
-        return Component.text(s);
+        List<ComponentLike> components = new ArrayList<>();
+        Style currentStyle = new Style();
+        Color currentColor = null;
+        Color currentBackground = null;
+
+        StringBuilder buffer = new StringBuilder();
+        int i = 0;
+
+        while (i < s.length()) {
+            if (s.charAt(i) == '\u001B' && i + 1 < s.length() && s.charAt(i + 1) == '[') {
+                if (!buffer.isEmpty()) {
+                    components.add(Component.text(buffer.toString(), currentColor, currentBackground, currentStyle));
+                    buffer.setLength(0);
+                }
+
+                int end = s.indexOf('m', i);
+                if (end == -1) break;
+
+                String ansiCode = s.substring(i, end + 1);
+                i = end + 1;
+
+                if (ansiCode.equals(ANSIHelper.BOLD)) {
+                    currentStyle = currentStyle.toBuilder().setBold(true).build();
+                } else if (ansiCode.equals(ANSIHelper.BOLD_RESET)) {
+                    currentStyle = currentStyle.toBuilder().setBold(false).build();
+                } else if (ansiCode.equals(ANSIHelper.UNDERLINE)) {
+                    currentStyle = currentStyle.toBuilder().setUnderlined(true).build();
+                } else if (ansiCode.equals(ANSIHelper.UNDERLINE_RESET)) {
+                    currentStyle = currentStyle.toBuilder().setUnderlined(false).build();
+                } else if (ansiCode.equals(ANSIHelper.STRIKETHROUGH)) {
+                    currentStyle = currentStyle.toBuilder().setStrikethrough(true).build();
+                } else if (ansiCode.equals(ANSIHelper.STRIKETHROUGH_RESET)) {
+                    currentStyle = currentStyle.toBuilder().setStrikethrough(false).build();
+                } else if (ansiCode.equals(ANSIHelper.OVERLINE)) {
+                    currentStyle = currentStyle.toBuilder().setOverline(true).build();
+                } else if (ansiCode.equals(ANSIHelper.OVERLINE_RESET)) {
+                    currentStyle = currentStyle.toBuilder().setOverline(false).build();
+                } else if (ansiCode.equals(ANSIHelper.RESET_FORMAT)) {
+                    currentStyle = new Style();
+                    currentColor = null;
+                    currentBackground = null;
+                } else if (ANSIHelper.isForegroundColor(ansiCode)) {
+                    currentColor = ANSIHelper.foregroundToColor(ansiCode);
+                } else if (ANSIHelper.isBackgroundColor(ansiCode)) {
+                    currentBackground = ANSIHelper.backgroundToColor(ansiCode);
+                }
+
+            } else {
+                buffer.append(s.charAt(i));
+                i++;
+            }
+        }
+
+        if (!buffer.isEmpty()) {
+            components.add(Component.text(buffer.toString(), currentColor, currentBackground, currentStyle));
+        }
+
+        return Component.combine(components);
     }
+
 
     @Override
     public LangHandler getLangHandler() {

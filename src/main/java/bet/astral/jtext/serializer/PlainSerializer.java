@@ -8,7 +8,7 @@ import bet.astral.jtext.lang.LangHandler;
  * Converts components to string and converts strings to components
  */
 public class PlainSerializer implements Serializer<String, Component> {
-    private LangHandler langHandler;
+    private final LangHandler langHandler;
 
     public PlainSerializer() {
         this.langHandler = new LangHandler.LangHandlerImpl();
